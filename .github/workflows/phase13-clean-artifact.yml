@@ -9,6 +9,7 @@ on:
       - "sagittarius_py/**"
       - "docs/getting-started/**"
       - ".github/workflows/phase13-clean-artifact.yml"
+      - "scripts/phase13_runtime_diagnostics.py"
   workflow_dispatch:
     inputs:
       candidate-run-id:
@@ -43,6 +44,9 @@ jobs:
       SAGITTARIUS_RUN_RELEASE_ARTIFACT_SMOKE: "1"
       SAGITTARIUS_RUN_RELEASE_SDIST_SMOKE: "1"
       SAGITTARIUS_RELEASE_DIST_DIR: ${{ github.event_name == 'workflow_dispatch' && format('{0}/phase13-candidate-dist', github.workspace) || '' }}
+      SAGITTARIUS_RELEASE_EVIDENCE_DIR: ${{ runner.temp }}/phase13-clean-artifact-evidence/smokes
+      SAGITTARIUS_TEST_JULIA_VERSION: "1.11"
+      EVIDENCE_DIR: ${{ runner.temp }}/phase13-clean-artifact-evidence
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,23 +59,24 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Record host runtime before Julia setup
+        shell: bash
+        run: python scripts/phase13_runtime_diagnostics.py --output "$EVIDENCE_DIR/host.json"
+
       - name: Set up Julia
         uses: julia-actions/setup-julia@v2
         with:
           version: "1.11"
+
+      - name: Record effective Julia runtime
+        shell: bash
+        run: python scripts/phase13_runtime_diagnostics.py --julia --output "$EVIDENCE_DIR/runtime.json"
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
           cache-dependency-glob: "sagittarius_py/uv.lock"
-
-      - name: Create clean-smoke evidence directory
-        shell: bash
-        run: |
-          evidence_dir="$RUNNER_TEMP/phase13-clean-artifact-evidence"
-          mkdir -p "$evidence_dir"
-          echo "EVIDENCE_DIR=$evidence_dir" >> "$GITHUB_ENV"
 
       - name: Download canonical candidate
         if: github.event_name == 'workflow_dispatch'

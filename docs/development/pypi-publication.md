@@ -15,6 +15,12 @@ from the pending canonical build, candidate-bound gates and publication approval
 The manual workflow defaults target this candidate. Published 1.0.11 evidence
 and installation guidance remain unchanged until a new release is validated.
 
+Candidate `-1` completed its canonical build but failed the clean-install and
+cross-platform gates. Its recorded files and tag remain immutable. The isolated
+smoke/runner repair requires a newly frozen source identity and canonical build
+before its results can be used for release approval; see the execution follow-up
+in the freeze record.
+
 ## Required Order
 
 1. Confirm the repository visibility and Apache-2.0 license plan is approved.

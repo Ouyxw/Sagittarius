@@ -5,10 +5,13 @@ import subprocess
 import sys
 import tarfile
 import zipfile
+from functools import partial
 from importlib.resources import files
 from pathlib import Path
 
 import pytest
+
+from artifact_smoke_support import BRIDGE_PROBE, clean_artifact_env, run_stage, smoke_evidence_dir
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -95,6 +98,16 @@ def _venv_executable(venv_dir: Path, name: str) -> Path:
     suffix = ".exe" if sys.platform == "win32" else ""
     scripts = "Scripts" if sys.platform == "win32" else "bin"
     return venv_dir / scripts / f"{name}{suffix}"
+
+
+def _prepare_artifact_smoke(venv_dir: Path, work_dir: Path, tmp_path: Path, case: str):
+    work_dir.mkdir()
+    python = _venv_python(venv_dir)
+    env = clean_artifact_env(venv_dir, python)
+    env["SAGITTARIUS_SOURCE_ROOT_FOR_TEST"] = str(REPO_ROOT)
+    run = partial(run_stage, cwd=work_dir, env=env, evidence=smoke_evidence_dir(tmp_path, case))
+    run(["uv", "venv", "--python", sys.executable, "--seed", str(venv_dir)], stage="create-venv")
+    return python, run
 
 
 def _clean_wheel_cpu_probe_script(output_name: str = "result.json") -> str:
@@ -406,7 +419,6 @@ def test_candidate_manifest_records_and_verifies_distributions(built_artifacts, 
     assert "SHA-256 mismatch" in rejected.stdout
 
 
-@pytest.mark.requires_julia_backend
 def test_clean_venv_installed_wheel_release_smoke(built_artifacts, tmp_path):
     if os.environ.get("SAGITTARIUS_RUN_RELEASE_ARTIFACT_SMOKE") != "1":
         pytest.skip("Set SAGITTARIUS_RUN_RELEASE_ARTIFACT_SMOKE=1 to run the clean venv release artifact smoke test.")
@@ -414,20 +426,13 @@ def test_clean_venv_installed_wheel_release_smoke(built_artifacts, tmp_path):
     wheel, _ = built_artifacts
     venv_dir = tmp_path / "venv"
     work_dir = tmp_path / "outside-repo"
-    work_dir.mkdir()
-
-    _run(["uv", "venv", "--seed", str(venv_dir)])
-    python = _venv_python(venv_dir)
-    env = os.environ.copy()
-    env.pop("PYTHONPATH", None)
-    env.pop("SAGITTARIUS_JULIA_BACKEND_PATH", None)
-    env["PYTHONNOUSERSITE"] = "1"
-    env["SAGITTARIUS_SOURCE_ROOT_FOR_TEST"] = str(REPO_ROOT)
-    _run([str(python), "-m", "pip", "install", "--force-reinstall", str(wheel)], cwd=work_dir, env=env)
+    python, run = _prepare_artifact_smoke(venv_dir, work_dir, tmp_path, "wheel")
+    run([str(python), "-m", "pip", "install", "--force-reinstall", str(wheel)], stage="install")
     sagittarius_cli = _venv_executable(venv_dir, "sagittarius")
-    _run([str(sagittarius_cli), "backend", "resolve"], cwd=work_dir, env=env)
+    run([str(sagittarius_cli), "backend", "resolve"], stage="resolve")
+    run([str(python), "-c", BRIDGE_PROBE], stage="bridge")
 
-    completed = _run([str(python), "-c", _clean_wheel_cpu_probe_script()], cwd=work_dir, env=env)
+    completed = run([str(python), "-c", _clean_wheel_cpu_probe_script()], stage="simulation")
     result = json.loads(completed.stdout.strip().splitlines()[-1])
 
     assert result["backend_source"] == "package_resource"
@@ -437,7 +442,6 @@ def test_clean_venv_installed_wheel_release_smoke(built_artifacts, tmp_path):
     assert result["rows"] >= 2
 
 
-@pytest.mark.requires_julia_backend
 def test_clean_venv_installed_sdist_release_smoke(built_artifacts, tmp_path):
     if os.environ.get("SAGITTARIUS_RUN_RELEASE_SDIST_SMOKE") != "1":
         pytest.skip("Set SAGITTARIUS_RUN_RELEASE_SDIST_SMOKE=1 to run the clean sdist release smoke test.")
@@ -445,27 +449,18 @@ def test_clean_venv_installed_sdist_release_smoke(built_artifacts, tmp_path):
     _, sdist = built_artifacts
     venv_dir = tmp_path / "sdist-venv"
     work_dir = tmp_path / "outside-repo-sdist"
-    work_dir.mkdir()
-
-    _run(["uv", "venv", "--seed", str(venv_dir)])
-    python = _venv_python(venv_dir)
-    env = os.environ.copy()
-    env.pop("PYTHONPATH", None)
-    env.pop("SAGITTARIUS_JULIA_BACKEND_PATH", None)
-    env["PYTHONNOUSERSITE"] = "1"
-    env["SAGITTARIUS_SOURCE_ROOT_FOR_TEST"] = str(REPO_ROOT)
-    _run(
+    python, run = _prepare_artifact_smoke(venv_dir, work_dir, tmp_path, "sdist")
+    run(
         [str(python), "-m", "pip", "install", "--force-reinstall", str(sdist)],
-        cwd=work_dir,
-        env=env,
+        stage="install",
     )
     sagittarius_cli = _venv_executable(venv_dir, "sagittarius")
-    _run([str(sagittarius_cli), "backend", "resolve"], cwd=work_dir, env=env)
+    run([str(sagittarius_cli), "backend", "resolve"], stage="resolve")
+    run([str(python), "-c", BRIDGE_PROBE], stage="bridge")
 
-    completed = _run(
+    completed = run(
         [str(python), "-c", _clean_wheel_cpu_probe_script("sdist-result.json")],
-        cwd=work_dir,
-        env=env,
+        stage="simulation",
     )
     result = json.loads(completed.stdout.strip().splitlines()[-1])
     assert result["backend_source"] == "package_resource"
@@ -474,7 +469,6 @@ def test_clean_venv_installed_sdist_release_smoke(built_artifacts, tmp_path):
     assert result["shared_result_schema"] == "shared-result/v1"
 
 
-@pytest.mark.requires_julia_backend
 def test_clean_venv_installed_wheel_uninstall_reinstall_smoke(built_artifacts, tmp_path):
     if os.environ.get("SAGITTARIUS_RUN_RELEASE_ARTIFACT_SMOKE") != "1":
         pytest.skip("Set SAGITTARIUS_RUN_RELEASE_ARTIFACT_SMOKE=1 to run the uninstall/reinstall smoke test.")
@@ -482,41 +476,34 @@ def test_clean_venv_installed_wheel_uninstall_reinstall_smoke(built_artifacts, t
     wheel, _ = built_artifacts
     venv_dir = tmp_path / "reinstall-venv"
     work_dir = tmp_path / "outside-repo-reinstall"
-    work_dir.mkdir()
-
-    _run(["uv", "venv", "--seed", str(venv_dir)])
-    python = _venv_python(venv_dir)
+    python, run = _prepare_artifact_smoke(venv_dir, work_dir, tmp_path, "reinstall")
     sagittarius_cli = _venv_executable(venv_dir, "sagittarius")
-    env = os.environ.copy()
-    env.pop("PYTHONPATH", None)
-    env.pop("SAGITTARIUS_JULIA_BACKEND_PATH", None)
-    env["PYTHONNOUSERSITE"] = "1"
-    env["SAGITTARIUS_SOURCE_ROOT_FOR_TEST"] = str(REPO_ROOT)
 
-    _run([str(python), "-m", "pip", "install", "--force-reinstall", str(wheel)], cwd=work_dir, env=env)
-    _run([str(sagittarius_cli), "backend", "resolve"], cwd=work_dir, env=env)
+    run([str(python), "-m", "pip", "install", "--force-reinstall", str(wheel)], stage="install")
+    run([str(sagittarius_cli), "backend", "resolve"], stage="resolve-first")
+    run([str(python), "-c", BRIDGE_PROBE], stage="bridge-first")
     first = json.loads(
-        _run([str(python), "-c", _clean_wheel_cpu_probe_script("first-result.json")], cwd=work_dir, env=env)
+        run([str(python), "-c", _clean_wheel_cpu_probe_script("first-result.json")], stage="simulation-first")
         .stdout.strip()
         .splitlines()[-1]
     )
     assert first["backend_source"] == "package_resource"
 
-    _run([str(python), "-m", "pip", "uninstall", "-y", "sagittarius-py"], cwd=work_dir, env=env)
-    _run(
+    run([str(python), "-m", "pip", "uninstall", "-y", "sagittarius-py"], stage="uninstall")
+    run(
         [
             str(python),
             "-c",
             "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('sagittarius') is None else 1)",
         ],
-        cwd=work_dir,
-        env=env,
+        stage="verify-uninstalled",
     )
 
-    _run([str(python), "-m", "pip", "install", str(wheel)], cwd=work_dir, env=env)
-    _run([str(sagittarius_cli), "backend", "resolve"], cwd=work_dir, env=env)
+    run([str(python), "-m", "pip", "install", str(wheel)], stage="reinstall")
+    run([str(sagittarius_cli), "backend", "resolve"], stage="resolve-second")
+    run([str(python), "-c", BRIDGE_PROBE], stage="bridge-second")
     second = json.loads(
-        _run([str(python), "-c", _clean_wheel_cpu_probe_script("second-result.json")], cwd=work_dir, env=env)
+        run([str(python), "-c", _clean_wheel_cpu_probe_script("second-result.json")], stage="simulation-second")
         .stdout.strip()
         .splitlines()[-1]
     )
@@ -536,20 +523,12 @@ def test_clean_venv_installed_wheel_cuda_smoke_and_parity(built_artifacts, tmp_p
     wheel, _ = built_artifacts
     venv_dir = tmp_path / "cuda-venv"
     work_dir = tmp_path / "outside-repo-cuda"
-    work_dir.mkdir()
-
-    _run(["uv", "venv", "--seed", str(venv_dir)])
-    python = _venv_python(venv_dir)
-    env = os.environ.copy()
-    env.pop("PYTHONPATH", None)
-    env.pop("SAGITTARIUS_JULIA_BACKEND_PATH", None)
-    env["PYTHONNOUSERSITE"] = "1"
-    env["SAGITTARIUS_SOURCE_ROOT_FOR_TEST"] = str(REPO_ROOT)
-    _run([str(python), "-m", "pip", "install", "--force-reinstall", str(wheel)], cwd=work_dir, env=env)
+    python, run = _prepare_artifact_smoke(venv_dir, work_dir, tmp_path, "cuda")
+    run([str(python), "-m", "pip", "install", "--force-reinstall", str(wheel)], stage="install")
     sagittarius_cli = _venv_executable(venv_dir, "sagittarius")
 
     install_report = _json_from_output(
-        _run([str(sagittarius_cli), "backend", "install", "cuda"], cwd=work_dir, env=env).stdout
+        run([str(sagittarius_cli), "backend", "install", "cuda"], stage="install-backend").stdout
     )
     assert install_report["schema_version"] == "backend-setup/v1"
     assert install_report["backend"] == "CUDA"
@@ -558,7 +537,7 @@ def test_clean_venv_installed_wheel_cuda_smoke_and_parity(built_artifacts, tmp_p
     assert install_report["resolved_default_profile"] is True
 
     doctor_report = _json_from_output(
-        _run([str(sagittarius_cli), "doctor", "--backend", "CUDA", "--initialize-backend"], cwd=work_dir, env=env).stdout
+        run([str(sagittarius_cli), "doctor", "--backend", "CUDA", "--initialize-backend"], stage="doctor").stdout
     )
     assert doctor_report["available"] is True
     assert doctor_report["backend_source"] == "package_resource"
@@ -630,7 +609,8 @@ print(json.dumps({
     "manifest_schema": payload["manifest"]["schema_version"],
 }, sort_keys=True))
 """
-    completed = _run([str(python), "-c", script], cwd=work_dir, env=env)
+    run([str(python), "-c", BRIDGE_PROBE], stage="bridge")
+    completed = run([str(python), "-c", script], stage="simulation")
     result = json.loads(completed.stdout.strip().splitlines()[-1])
 
     assert result["backend_source"] == "package_resource"

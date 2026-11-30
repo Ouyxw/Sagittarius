@@ -15,6 +15,14 @@ does not establish readiness for these new source/package identities.
 
 ## Backend and Environment
 
+- The Julia 1.10.3 binary includes an older OpenLibm executable-stack flag that
+  newer glibc loaders can reject before Julia starts. Its minimum-version CI
+  row is fixed to Ubuntu 24.04; that row does not validate Julia 1.10.3 on all
+  newer Linux images. See the [compatibility matrix](../getting-started/python/compatibility-matrix.md).
+- Clean-artifact smokes require their installed JuliaCall/PythonCall pair and
+  venv-owned Julia project to initialize successfully. Local skipped smokes and
+  older source-environment checks do not establish installed-wheel readiness.
+
 - Importing `sagittarius` is designed to stay lightweight, but simulations and pulse compilation require Julia through `juliacall`. A broken Julia/PythonCall environment will prevent backend execution.
 - `doctor()` provides structured diagnostics, ABI/toolchain capability summaries, and backend parity-status pointers, but it is not a substitute for hardware-backed numerical parity testing.
 - CUDA is the primary GPU development target and is marked experimental. AMDGPU and Metal are planned; they should not be treated as production-equivalent to CUDA. See [`SPEC-BACKEND-001-backends.md`](SPEC-BACKEND-001-backends.md).

@@ -55,6 +55,34 @@ is contained in `main`, and that exact wheel is the production candidate.
 
 ## Release-Gate Reuse Requirements
 
+### Installed-package isolation and diagnostics
+
+Wheel, retained-sdist, reinstall and opt-in CUDA smokes create their virtual
+environments with the test runner's Python executable. Each venv owns a separate
+`julia_env`; the environment builder clears parent JuliaCall/JuliaPkg project,
+binary, library and initialization overrides, plus source-checkout overrides.
+`SAGITTARIUS_TEST_JULIA_EXE` selects the matrix Julia binary and
+`SAGITTARIUS_TEST_JULIA_VERSION` checks the effective version. Package dependency
+constraints remain unchanged, so a fresh pip install can resolve a newer
+JuliaCall than the source checkout as long as its PythonCall version matches.
+
+The three opted-in CPU installation smokes do not initialize the parent source
+backend. A child install, dependency resolve, bridge initialization or simulation
+error fails the gate rather than skipping because the parent is unavailable.
+Ordinary Julia/GPU test opt-in and skip policies remain unchanged.
+
+Clean and matrix workflows record `host.json` before Julia setup and
+`runtime.json` after successful Julia startup. Stage command/result JSON and
+stdout/stderr logs live under `smokes/`, including failures. Bridge logs retain
+Python/Julia versions, JuliaCall/PythonCall versions, and requested/effective
+project paths without dumping the process environment. The Julia 1.10.3 minimum
+row uses `ubuntu-24.04`; newer Julia rows retain latest-image coverage. A failed
+setup still retains the host record and job summary.
+
+The first 1.0.12 candidate failed these installation gates; see the
+[candidate record](../development/release-candidate-1.0.12.md). The isolation
+repair and runner change require new candidate-bound matrix evidence.
+
 Canonical identity, build-once reuse, artifact denylist, retained-sdist smoke,
 TestPyPI digest reconciliation, and current-gate failure uploads are implemented.
 The 1.0.11 production pipeline completed these items. They remain mandatory for every future candidate:

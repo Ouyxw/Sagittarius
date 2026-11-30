@@ -69,6 +69,16 @@ SAGITTARIUS_RUN_RELEASE_ARTIFACT_SMOKE=1 \
 
 The smoke tests build wheel/sdist artifacts, create clean seeded virtual environments outside the source tree, install the built wheel with the venv's `python -m pip install`, run the installed `sagittarius backend resolve` command, run a one-atom CPU simulation, save a result artifact, and validate the result artifact schema, run manifest schema, shared-result schema, doctor `backend_source`, and version metadata. The uninstall/reinstall smoke additionally uninstalls the wheel, verifies the package is no longer importable, reinstalls the same wheel, reruns backend resolution, and confirms the reinstalled package still uses the embedded `package_resource` backend rather than a stale source checkout.
 
+Each smoke owns its Julia project as well as its Python venv. Inherited
+JuliaCall/JuliaPkg and source-checkout overrides are cleared in the test child;
+`SAGITTARIUS_TEST_JULIA_EXE` may select a particular Julia executable and
+`SAGITTARIUS_TEST_JULIA_VERSION` checks its effective version. The installed
+JuliaCall and PythonCall versions must match. Opted-in CPU smoke failures are
+test failures, regardless of parent-checkout backend availability. Set
+`SAGITTARIUS_RELEASE_EVIDENCE_DIR` to retain per-stage install, resolve, bridge
+and simulation logs outside pytest's temporary directories. The CI workflows
+set it automatically and upload the evidence on failure as well as success.
+
 ## Publication Status
 
 The MIT TestPyPI `1.0.8` candidate remains historical evidence and cannot be promoted after the Apache-2.0 licensing decision. Apache-2.0 `1.0.11` passed its candidate build, release regression, clean-artifact, cross-platform, TestPyPI, CUDA-wheel, and protected production-promotion gates. The production workflow promoted the canonical files without rebuilding, reconciled production hashes, and recorded a clean production-index installation smoke. CUDA remains experimental.

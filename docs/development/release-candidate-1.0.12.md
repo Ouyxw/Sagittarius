@@ -102,6 +102,32 @@ version, full commit and candidate tag. Retain successful and failed evidence.
 Refer to the [publication runbook](pypi-publication.md) and
 [candidate governance](../governance/SPEC-GOV-006-release-candidate-governance.md).
 
+## Candidate 1 execution and repair follow-up — 2026-11-30
+
+The canonical build [46364125898](https://github.com/Ouyxw/Sagittarius/actions/runs/46364125898)
+retained candidate `-1` at `f2471ceef4f4606e82489735a724810e86af2ca2`:
+
+- Wheel SHA-256: `b41631aeebddcfce9590b172f4bc8d564036754caa7794e0dadc0c4eac11636f`.
+- Sdist SHA-256: `ea225ae961e048c1304c64b42a082f3e68be382d0481eff5c874ea9bff42c62a`.
+- Clean-artifact: three CPU installation smokes failed at PythonCall initialization.
+- Cross-platform [46368163492](https://github.com/Ouyxw/Sagittarius/actions/runs/46368163492):
+  Linux Python 3.11/3.12, macOS and Windows each retained 22 passes, three failed
+  installation smokes and one CUDA skip. The Ubuntu Python 3.10 / Julia 1.10.3
+  row failed in setup at `julia --version` while loading `libopenlibm.so`.
+
+The parent source environment used PythonCall 0.9.35 while new pip environments
+resolved JuliaCall independently and inherited the parent's Julia project.
+The repair gives child venvs independent projects, retains stage diagnostics,
+removes parent-backend gating from opted-in CPU install smokes, and fixes the
+minimum-version row to Ubuntu 24.04. See the
+[repair workflow](branches/phase13-artifact-isolation.md).
+
+The tables above describe the original freeze, not successful execution of all
+later gates. Preserve the failed tag, files, manifests and logs. After the repair
+is reviewed and committed, freeze a new immutable candidate and build canonical
+files again; all applicable gates must use that new identity. No replacement
+candidate, package upload or production approval is created by this repair.
+
 ## Known Limits
 
 CPU remains the default profile; CUDA is experimental and requires explicit
