@@ -139,6 +139,15 @@ This document outlines the development lifecycle of Sagittarius, from a function
 7. Automated tests verify dispatch, validation, metadata, backward compatibility, and numerical sanity.
 
 ## 📦 Phase 13: Packaging & Installation (Mixed)
+
+Source candidate `1.0.12` targets the merged main baseline under
+`candidate/sagittarius-py-v1.0.12-1`; see the
+[candidate freeze record](release-candidate-1.0.12.md) and
+[candidate release notes](release-notes-1.0.12.md). The completion records below
+remain historical 1.0.11 evidence. The 1.0.12 canonical build, full regression,
+clean installs, cross-platform/CUDA gates, recurring RC benchmarks, TestPyPI and
+production approval must be completed for its own immutable identity.
+
 | Requirement | Priority | Status | Description |
 | :--- | :---: | :---: | :--- |
 | **Source Installation Baseline** | High | Done | Defines the developer installation model as a complete repository checkout followed by `uv sync` and `python -m juliapkg resolve`. Documents `pip install -e .` as development-only; consumer package installation is governed by the authoritative Python package-installation guide for the published 1.0.11 release. |

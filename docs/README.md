@@ -2,7 +2,7 @@
 
 This directory contains the public Sagittarius installation guides, API contracts, and physics documentation.
 
-The current source tree includes unreleased development beyond PyPI 1.0.11.
+The current source tree targets the unpublished 1.0.12 candidate beyond PyPI 1.0.11.
 Source API and recipe documentation may therefore describe features absent from
 that published package. See the [package installation guide](getting-started/python/package-installation.md)
 and [1.0.11 release notes](development/release-notes-1.0.11.md) for the released
@@ -22,6 +22,7 @@ installation path and release scope.
 
 ## Release Notes
 
+- [1.0.12 candidate release notes](development/release-notes-1.0.12.md)
 - [1.0.11 release notes](development/release-notes-1.0.11.md)
 
 ## API Guides

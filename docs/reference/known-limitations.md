@@ -2,6 +2,11 @@
 
 Sagittarius 1.0.11 is the current stable research SDK release. This page records practical limits and unsupported scenarios so examples, benchmarks, and hardware-facing studies can be interpreted correctly.
 
+The source tree targets the unpublished 1.0.12 candidate. Its
+[freeze record](../development/release-candidate-1.0.12.md) tracks the pending
+candidate-specific release gates; prior release and local benchmark evidence
+does not establish readiness for these new source/package identities.
+
 ## API Stability
 
 - Sagittarius 1.0.11 defines the current supported Python SDK and Julia developer API surface. Future incompatible changes require a documented compatibility and versioning decision under [`SPEC-GOV-005-repository-versioning.md`](../governance/SPEC-GOV-005-repository-versioning.md).

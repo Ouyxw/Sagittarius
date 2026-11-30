@@ -6,6 +6,15 @@ The candidate commit, tag, distribution digests, branch integration, CUDA timing
 and build-once promotion rules are defined by
 [`SPEC-GOV-006-release-candidate-governance.md`](../governance/SPEC-GOV-006-release-candidate-governance.md).
 
+## Current Source Candidate
+
+The next source candidate is `1.0.12`, identified by
+`candidate/sagittarius-py-v1.0.12-1`. Its [freeze record](release-candidate-1.0.12.md)
+and [candidate release notes](release-notes-1.0.12.md) separate local preparation
+from the pending canonical build, candidate-bound gates and publication approval.
+The manual workflow defaults target this candidate. Published 1.0.11 evidence
+and installation guidance remain unchanged until a new release is validated.
+
 ## Required Order
 
 1. Confirm the repository visibility and Apache-2.0 license plan is approved.

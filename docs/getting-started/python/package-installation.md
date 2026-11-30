@@ -2,6 +2,11 @@
 
 This is the authoritative guide for Python package installation. Sagittarius `1.0.11` is available on [production PyPI](https://pypi.org/project/sagittarius-py/1.0.11/). Install it in an isolated virtual environment and resolve the packaged Julia backend before running simulations.
 
+The current source candidate is `1.0.12`; it is not yet published to TestPyPI or
+production PyPI. See its [freeze record](../../development/release-candidate-1.0.12.md)
+for pending gates. Source version metadata and local builds do not change the
+production installation instructions below.
+
 ## Developer Source Installation
 
 The supported Python installation model is a complete source checkout followed by Python dependency synchronization and JuliaPkg resolution:
