@@ -1,5 +1,22 @@
 # Python Compatibility Matrix
 
+## Unpublished 1.0.12 candidate
+
+The historical 1.0.11 results below do not validate 1.0.12. Candidate
+`candidate/sagittarius-py-v1.0.12-1` failed the
+[five-row run 46368163492](https://github.com/Ouyxw/Sagittarius/actions/runs/46368163492):
+four rows failed their three installed-package smokes because a new pip venv
+inherited the source parent's PythonCall project, and the Julia 1.10.3 row
+failed during binary startup due to OpenLibm's executable-stack requirement.
+
+The repaired minimum-version row targets **Ubuntu 24.04 / Python 3.10 / Julia
+1.10.3**, preserving the declared minimum while avoiding the incompatible
+latest-image loader. Other Linux, macOS and Windows rows retain their existing
+Python/Julia targets. Every repaired row remains pending new candidate-bound
+execution; changing the test runner does not establish broader OS support.
+
+## Published 1.0.11 evidence
+
 This matrix records the Phase 13 validation completed for the published `1.0.11` wheel and source distribution. CUDA remains experimental even though it passed validation on a separate CUDA runner.
 
 ## Supported CPU Artifact Matrix
