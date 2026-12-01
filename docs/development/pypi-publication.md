@@ -24,7 +24,9 @@ in the freeze record.
 ## Required Order
 
 1. Confirm the repository visibility and Apache-2.0 license plan is approved.
-2. Run `phase13-candidate-artifact.yml` for the immutable candidate tag. It
+2. Create an annotated candidate tag at the approved full commit contained in
+   remote `main`, push that tag, and verify its remote target. Then run
+   `phase13-candidate-artifact.yml` for that immutable candidate tag. It
    requires the commit to be contained in `main`, checks version/tag/source
    agreement and a clean checkout, then builds wheel and sdist once.
 3. Retain its `phase13-candidate-artifact/v1` manifest and canonical files.
@@ -44,6 +46,24 @@ in the freeze record.
     retain the post-publication smoke evidence.
 
 The separately reviewed, protected production workflow successfully promoted Sagittarius 1.0.11, reconciled the production file hashes with the canonical manifest, and retained a clean production-index smoke. Every future release must repeat this process with a newly validated canonical candidate.
+
+## Candidate Checkout Failures
+
+The Actions `candidate-tag` input selects an existing remote tag; it does not
+create or push one. For a replacement such as
+`candidate/sagittarius-py-v1.0.12-2`, merge the repair first, record the approved
+full commit and create/push the new annotated tag before starting the canonical
+build. Verify it with
+`git ls-remote origin 'refs/tags/candidate/sagittarius-py-v1.0.12-2*'`;
+the peeled `^{}` target must equal the recorded commit. Preserve the failed
+`-1` tag and its files. Merely rerunning the job with a nonexistent tag repeats
+the checkout failure.
+
+The canonical workflow defines its evidence directory at job scope. If checkout
+or tool setup fails, the final steps can still retain `job-result.json` and
+upload evidence. A missing candidate commit is recorded as `null`, rather than
+substituting the workflow branch's commit for an unchecked candidate. This
+failure record is not a successful candidate build or a canonical manifest.
 
 ## Completed 1.0.11 Release Gates
 

@@ -22,6 +22,8 @@ jobs:
     env:
       PYTHONNOUSERSITE: "1"
       PYTHONPATH: ""
+      # Required by always() steps even if checkout or tool setup fails.
+      EVIDENCE_DIR: ${{ runner.temp }}/phase13-candidate-evidence
     steps:
       - name: Checkout candidate tag
         uses: actions/checkout@v4
@@ -44,9 +46,7 @@ jobs:
         shell: bash
         run: |
           candidate_commit="$(git rev-parse HEAD)"
-          evidence_dir="$RUNNER_TEMP/phase13-candidate-evidence"
-          mkdir -p "$evidence_dir" sagittarius_py/dist
-          echo "EVIDENCE_DIR=$evidence_dir" >> "$GITHUB_ENV"
+          mkdir -p "$EVIDENCE_DIR" sagittarius_py/dist
           echo "CANDIDATE_COMMIT=$candidate_commit" >> "$GITHUB_ENV"
 
       - name: Validate candidate identity
