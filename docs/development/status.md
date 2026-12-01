@@ -80,8 +80,9 @@ Before accepting release-oriented documentation changes, run `python3 scripts/va
 
 | - | [`requirements.md`](requirements.md) | Internal roadmap and acceptance criteria. | Cross-phase development workflow | Internal | Roadmap phase scope, acceptance criteria, or release decisions change. |
 | - | [`pypi-publication.md`](pypi-publication.md) | Internal Phase 13 publication runbook and evidence policy. | Phase 13 | Internal | Candidate identity, release gates, publisher controls, or publication evidence changes. |
-| - | [`release-candidate-1.0.12.md`](release-candidate-1.0.12.md) | 1.0.12 source freeze scope, immutable identity, local checks and pending candidate-bound release gates. | Phase 13, Phase 15, Phase 16, Phase 19 | Internal | Candidate identity, scope, local preparation or retained release evidence changes. |
-| - | [`release-notes-1.0.12.md`](release-notes-1.0.12.md) | Unpublished 1.0.12 candidate scope, compatibility and limitations. | Phase 13, Phase 15, Phase 16, Phase 19 | Candidate | Candidate scope, compatibility, publication status or evidence changes. |
+| - | [`release-candidate-1.0.12.md`](release-candidate-1.0.12.md) | 1.0.12 candidate-4 identity, original freeze/failure history, observed gate runs and remaining evidence/approval requirements. | Phase 13, Phase 15, Phase 16, Phase 19 | Internal | Candidate identity, scope, local preparation or retained release evidence changes. |
+| - | [`release-notes-1.0.12.md`](release-notes-1.0.12.md) | Pre-publication 1.0.12 candidate scope, TestPyPI status, compatibility and limitations; production pending. | Phase 13, Phase 15, Phase 16, Phase 19 | Candidate | Candidate scope, compatibility, publication status or evidence changes. |
+| - | [`release-evidence-1.0.12.md`](release-evidence-1.0.12.md) | Candidate-4 tags/source identity, actual Actions run and artifact references, observed TestPyPI hashes and pending evidence review/production work. | Phase 13 | Internal | Gate conclusions, canonical or index digests, artifact review/retention, RC evidence, production approval or post-publication results change. |
 | - | [`containerization.md`](containerization.md) | Experimental CUDA devcontainer setup and troubleshooting. | Phase 5, Phase 13 | Internal | Devcontainer image, CUDA.jl pin, driver requirements, or GPU test policy changes. |
 
 ## Reference

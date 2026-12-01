@@ -1,7 +1,16 @@
 # Sagittarius 1.0.12 Release Notes
 
-**Status:** Source candidate; not published to TestPyPI or production PyPI.
-Candidate: `candidate/sagittarius-py-v1.0.12-1`.
+**Status:** Pre-publication; TestPyPI workflow passed, production promotion pending.
+Candidate: `candidate/sagittarius-py-v1.0.12-4`.
+Frozen commit: `7963f5cc023e5da2260bd53cd0dc36b153cbd86b`.
+Production tag: `v1.0.12`, pointing to the same frozen commit.
+
+The [pre-publication evidence record](release-evidence-1.0.12.md) links the
+successful canonical, regression, clean-install, five-row matrix, CUDA and
+TestPyPI workflow runs, plus the observed TestPyPI file hashes. Archive review
+and durable retention, recurring RC benchmark evidence, production approval,
+exact-file promotion and production-install verification remain open. The
+failed production attempt does not establish publication readiness or success.
 
 ## Candidate Scope
 
@@ -31,3 +40,7 @@ matrix and past local benchmark results require candidate-specific validation.
 See the [candidate freeze record](release-candidate-1.0.12.md) for scope,
 identity, validation boundaries and pending gates, and the
 [known limitations](../reference/known-limitations.md) for unsupported cases.
+
+These notes may be updated on `main` without moving the frozen tags or rebuilding
+the retained candidate. After successful production promotion, complete the
+release date, PyPI links, production hash/install evidence and final status.
