@@ -22,8 +22,9 @@ jobs:
     env:
       PYTHONNOUSERSITE: "1"
       PYTHONPATH: ""
-      # Required by always() steps even if checkout or tool setup fails.
-      EVIDENCE_DIR: ${{ runner.temp }}/phase13-candidate-evidence
+      # Job env cannot use runner context. Keep always() evidence outside the
+      # checkout so recording it does not invalidate the clean-tree check.
+      EVIDENCE_DIR: ${{ github.workspace }}/../phase13-candidate-evidence
     steps:
       - name: Checkout candidate tag
         uses: actions/checkout@v4

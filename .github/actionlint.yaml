@@ -1,0 +1,4 @@
+# Custom label used by the opt-in CUDA release gate.
+self-hosted-runner:
+  labels:
+    - cuda

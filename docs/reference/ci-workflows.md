@@ -13,7 +13,7 @@ The production-promotion workflow was executed for Sagittarius 1.0.11 after ever
 
 | Workflow | Trigger | Runs on | Purpose | Expected use |
 | :--- | :--- | :--- | :--- | :--- |
-| `.github/workflows/pr-fast-ci.yml` | Automatic on pull requests to `develop/**` and `main`; automatic on direct pushes to `develop/**` as a fallback; manual on demand | `ubuntu-latest` | Fast documentation, metadata, artifact-content, and portable benchmark import checks. | Every feature, documentation, packaging, and CI PR; direct develop pushes are still discouraged but covered. |
+| `.github/workflows/pr-fast-ci.yml` | Automatic on pull requests to `dev` and `main`; automatic on direct pushes to `dev` as a fallback; manual on demand | `ubuntu-latest` | Actions syntax/context validation plus fast documentation, metadata, artifact-content, and portable benchmark import checks. | Every feature, documentation, packaging, and CI PR; direct dev pushes are still discouraged but covered. |
 | `.github/workflows/phase13-candidate-artifact.yml` | Manual only | `ubuntu-latest` | Validate tag/commit/`main`/version identity, build wheel and sdist once, apply content checks, and record `phase13-candidate-artifact/v1`. | Run first for a frozen candidate; pass its run ID and artifact name to every downstream gate. |
 | `.github/workflows/phase13-release-regression.yml` | Manual only | `ubuntu-latest` | Manifest-bound backend-free Python, Julia-backed Python, and native Julia `Pkg.test()` regression. | Run after the canonical build and before external publication gates. |
 | `.github/workflows/phase13-clean-artifact.yml` | Automatic on relevant pushes to `main`; manual on demand | `ubuntu-latest` | Automatic branch diagnostic or canonical-candidate clean wheel, sdist, and uninstall/reinstall smoke outside the checkout. | Use the manual canonical path for final-candidate evidence; automatic `main` runs are diagnostics. |
@@ -24,12 +24,39 @@ The production-promotion workflow was executed for Sagittarius 1.0.11 after ever
 
 ## Pull Request CI
 
-Ordinary PRs should rely on `pr-fast-ci.yml`. It deliberately avoids JuliaPkg clean-environment release smokes and cross-platform matrix jobs because those can take many minutes per platform. Direct pushes to `develop/**` also run this workflow as a safety net, but feature work should still enter `develop/**` through PRs when branch protection is available.
+Ordinary PRs should rely on `pr-fast-ci.yml`. It deliberately avoids JuliaPkg clean-environment release smokes and cross-platform matrix jobs because those can take many minutes per platform. Direct pushes to `dev` also run this workflow as a safety net, but feature work should still enter `dev` through PRs when branch protection is available.
 
-The fast PR workflow currently runs:
+The workflow runs two independent jobs: GitHub Actions validation and Python
+fast tests. The Actions job installs pinned `actionlint` v1.7.12 with Go 1.26 and
+checks all workflows, including expression-context availability. The custom
+`cuda` self-hosted runner label is declared in
+[`actionlint.yaml`](../../.github/actionlint.yaml); changes to this configuration
+also trigger fast CI. Optional ShellCheck/Pyflakes integration is disabled;
+Actions syntax, expression and context checks remain enabled. Plain YAML parsing
+alone does not validate GitHub Actions contexts. The same check can run locally:
 
 ```bash
-uv run python -m pytest   tests/test_installation_docs.py   tests/test_benchmark_artifacts.py   tests/test_packaging_artifacts.py::test_python_package_metadata_is_release_ready   tests/test_packaging_artifacts.py::test_wheel_metadata_contains_release_fields   tests/test_packaging_artifacts.py::test_sdist_contains_readme_license_and_pyproject_metadata   tests/test_packaging_artifacts.py::test_wheel_contains_embedded_julia_backend   tests/test_packaging_artifacts.py::test_sdist_contains_embedded_julia_backend   tests/test_packaging_artifacts.py::test_wheel_excludes_forbidden_release_content   tests/test_packaging_artifacts.py::test_sdist_excludes_forbidden_release_content   tests/test_packaging_artifacts.py::test_candidate_manifest_records_and_verifies_distributions   -q
+actionlint -shellcheck= -pyflakes=
+```
+
+The Python job runs documentation governance validation and the following tests:
+
+```bash
+uv run python -m pytest \
+  tests/test_installation_docs.py \
+  tests/test_artifact_smoke_isolation.py \
+  tests/test_documentation_governance.py \
+  tests/test_benchmark_artifacts.py \
+  tests/test_packaging_artifacts.py::test_python_package_metadata_is_release_ready \
+  tests/test_packaging_artifacts.py::test_wheel_metadata_contains_release_fields \
+  tests/test_packaging_artifacts.py::test_sdist_contains_readme_license_and_pyproject_metadata \
+  tests/test_packaging_artifacts.py::test_wheel_contains_embedded_julia_backend \
+  tests/test_packaging_artifacts.py::test_wheel_contains_visualization_package \
+  tests/test_packaging_artifacts.py::test_sdist_contains_embedded_julia_backend \
+  tests/test_packaging_artifacts.py::test_wheel_excludes_forbidden_release_content \
+  tests/test_packaging_artifacts.py::test_sdist_excludes_forbidden_release_content \
+  tests/test_packaging_artifacts.py::test_candidate_manifest_records_and_verifies_distributions \
+  -q
 ```
 
 Feature PRs should add targeted tests for the changed subsystem in addition to relying on the automatic fast workflow. For example, Phase 15 sampling work should include sampling, serialization, manifest, and documentation tests in the PR validation notes.
@@ -51,6 +78,11 @@ the manual input does not create it. The canonical job defines its evidence
 directory before any steps run, allowing final status recording and evidence
 upload even if candidate checkout or tool setup fails. Until the candidate
 commit is resolved, the failure record leaves it `null`.
+Candidate and clean-smoke job-level evidence paths use the allowed
+`github.workspace` context with a sibling directory outside the checkout.
+`runner.temp` is not available in job-level `env`; using it there invalidates
+the workflow before any failure-upload step can run. Keeping candidate evidence
+outside the checkout also preserves the clean-worktree identity check.
 Supply its run ID, artifact name, full commit, version, and tag
 to the manual regression, clean, matrix, TestPyPI, and CUDA workflows. Every regression job downloads and verifies the same manifest-bound distributions before validation begins.
 
