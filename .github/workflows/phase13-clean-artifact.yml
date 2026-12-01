@@ -44,10 +44,10 @@ jobs:
       SAGITTARIUS_RUN_RELEASE_ARTIFACT_SMOKE: "1"
       SAGITTARIUS_RUN_RELEASE_SDIST_SMOKE: "1"
       SAGITTARIUS_RELEASE_DIST_DIR: ${{ github.event_name == 'workflow_dispatch' && format('{0}/phase13-candidate-dist', github.workspace) || '' }}
-      SAGITTARIUS_RELEASE_EVIDENCE_DIR: ${{ github.workspace }}/../phase13-clean-artifact-evidence/smokes
+      SAGITTARIUS_RELEASE_EVIDENCE_DIR: ${{ github.workspace }}-phase13-clean-artifact-evidence/smokes
       SAGITTARIUS_TEST_JULIA_VERSION: "1.11"
-      # Job env cannot use runner context; keep evidence outside the checkout.
-      EVIDENCE_DIR: ${{ github.workspace }}/../phase13-clean-artifact-evidence
+      # Keep evidence outside the checkout without unsupported contexts or dots.
+      EVIDENCE_DIR: ${{ github.workspace }}-phase13-clean-artifact-evidence
     steps:
       - name: Checkout
         uses: actions/checkout@v4

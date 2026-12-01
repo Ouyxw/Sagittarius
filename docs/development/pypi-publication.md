@@ -67,9 +67,14 @@ failure record is not a successful candidate build or a canonical manifest.
 
 Before dispatch, validate workflows with `actionlint -shellcheck= -pyflakes=`
 (pinned v1.7.12 in fast CI). Job-level `env` cannot use `runner.temp`;
-candidate and clean-artifact evidence paths instead use `github.workspace`
-with a sibling directory outside the checkout. This permits failure recording
-before checkout and avoids contaminating candidate clean-tree checks. An invalid
+candidate and clean-artifact evidence paths instead append a suffix to
+`github.workspace`, naming a sibling directory outside the checkout without
+literal `.` or `..` path segments. The upload action rejects those segments;
+filesystem resolution or actionlint alone cannot establish upload compatibility.
+Fast CI also executes the inline recorders and checks their actual upload
+patterns with `@actions/glob` via `scripts/validate_workflow_artifact_paths.cjs`.
+This permits failure recording before checkout and avoids contaminating
+candidate clean-tree checks. An invalid
 workflow cannot run its `always()` steps. If a candidate tag already exists when
 another source repair is needed, preserve it and freeze a new candidate after
 merging the repair; do not move the old tag.

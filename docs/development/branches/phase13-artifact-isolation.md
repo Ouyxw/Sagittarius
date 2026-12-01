@@ -154,3 +154,43 @@ explicitly authorized by the user. The existing candidate tag remains immutable.
 - Durable docs updated: CI workflow reference (including correcting `dev`
   trigger names and the current fast-test list), publication runbook,
   requirements and documentation status. Retain this branch-local record.
+
+## Artifact glob compatibility repair — 2026-12-01
+
+- Baseline: clean `fix/phase13-artifact-isolation` at `60cf58e`; locally fetched
+  `origin/main` at `1607bcaee9fbd6936bfbe061ed2d95dbc4135ebc`.
+  Reported candidate run `46569629426` failed to upload evidence because
+  `@actions/glob` rejects literal `..` segments. Earlier validation covered
+  filesystem writes and Actions contexts, but not the upload matcher.
+- P0 scope: use a suffix on `github.workspace` to name an adjacent evidence
+  directory without dot segments, in both candidate and clean-artifact jobs.
+  Add a fast-CI regression using the official upload matcher's `@actions/glob`
+  dependency and the actual inline failure recorders. Keep pre-checkout failure
+  evidence, clean-tree identity checks, schemas and candidate files unchanged.
+- Acceptance: reproduce the original matcher error; both repaired evidence
+  patterns discover the recorder output and nested logs; candidate success and
+  pre-checkout failure retain their identity behavior; the checkout stays clean.
+  Run actionlint, existing focused tests and documentation governance. This is
+  a local repair; commit/push, tag creation and publication are separate actions.
+- Validation: the new checker reproduced the exact literal-dot-segment matcher
+  error independently for each original workflow. All five repaired cases pass
+  with `@actions/glob` 0.5.0: candidate pre-checkout failure (commit `null`),
+  success and post-resolution failure; clean failure and manifest-copy success.
+  The original unnormalized upload string discovers status JSON and nested
+  logs, plus the available clean manifest, without dirtying the candidate tree.
+- Fast CI now runs `scripts/validate_workflow_artifact_paths.cjs` with pinned
+  `@actions/glob` 0.5.0 and `yaml` 2.8.2 under runner temp; script changes trigger
+  the gate. It emulates the upload action's file discovery, not its remote
+  transfer service. Node subprocess checks required local sandbox escalation;
+  the fixtures and dependency installs remain under `/tmp`. Negative logs,
+  repaired logs and `validation.json` are retained under
+  `/tmp/sagittarius-artifact-glob-20261201/`.
+- All eight workflows pass actionlint v1.7.12. The existing installation-doc,
+  documentation-governance and artifact-isolation pytest suites pass (15 tests).
+  Documentation governance and `git diff --check` pass. No numerical, installed
+  package, hardware or publication gate is claimed by these local checks.
+- Updated CI reference, publication runbook, requirements, documentation status
+  and candidate execution follow-up. Preserve this branch record and prior
+  candidates; merge and freeze a new identity before new candidate-bound gates.
+  The public run/jobs endpoints were unavailable during inspection (API HTTP
+  403), so no assertion is made about earlier steps in the reported run.
