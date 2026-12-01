@@ -8,18 +8,40 @@ and build-once promotion rules are defined by
 
 ## Current Source Candidate
 
-The next source candidate is `1.0.12`, identified by
-`candidate/sagittarius-py-v1.0.12-1`. Its [freeze record](release-candidate-1.0.12.md)
-and [candidate release notes](release-notes-1.0.12.md) separate local preparation
-from the pending canonical build, candidate-bound gates and publication approval.
-The manual workflow defaults target this candidate. Published 1.0.11 evidence
-and installation guidance remain unchanged until a new release is validated.
+The current candidate is `1.0.12`, identified by
+`candidate/sagittarius-py-v1.0.12-4` at
+`7963f5cc023e5da2260bd53cd0dc36b153cbd86b`. Annotated production tag `v1.0.12`
+resolves to the same commit. The [freeze record](release-candidate-1.0.12.md),
+[release notes](release-notes-1.0.12.md) and
+[pre-publication evidence](release-evidence-1.0.12.md) record successful canonical,
+regression, clean-install, five-row matrix, CUDA and TestPyPI run conclusions.
+Archive review/retention, recurring RC campaign evidence and production approval
+remain open; no successful production promotion is recorded. Published 1.0.11
+installation guidance remains unchanged until a new production release is verified.
 
-Candidate `-1` completed its canonical build but failed the clean-install and
-cross-platform gates. Its recorded files and tag remain immutable. The isolated
-smoke/runner repair requires a newly frozen source identity and canonical build
-before its results can be used for release approval; see the execution follow-up
-in the freeze record.
+Candidate `-1` failed installation gates, and a later candidate's evidence upload
+failed because its path contained `..`. Preserve those tags, files and logs.
+Candidate 4 includes the merged isolation/context/upload repairs and uses canonical
+build `46571926093`. Successful TestPyPI run `46594909668` and the index file
+hashes are recorded separately from still-pending retained-manifest review.
+Manual workflow version defaults remain `1.0.12`, but the canonical workflow's
+candidate-tag default still names `-1`; explicitly select the approved tag.
+
+## Publication Record Maintenance
+
+Prepare scope, compatibility, limitations, candidate identity, observed gate
+results and evidence links before production approval. Record unresolved items
+as pending. Add actual production URLs, dates, hashes and clean-install evidence
+only after the full production workflow succeeds. Release-record-only changes
+under `docs/` may advance `main` without changing the frozen candidate SHA,
+moving either tag or rebuilding its files. Changes to packaged README/metadata,
+dependencies or runtime sources instead require a new freeze and applicable gates.
+
+Production uses workflow ref `v1.0.12` and candidate tag `-4`; copy the canonical
+run/artifact/version/SHA inputs accepted by TestPyPI and compare them with the
+retained manifest. Confirm `pypi-production` permits the formal tag and retains
+required review controls. A production job rejected by environment rules does
+not establish a completed upload or post-install smoke.
 
 ## Required Order
 

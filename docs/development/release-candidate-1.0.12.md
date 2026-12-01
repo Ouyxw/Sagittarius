@@ -1,9 +1,28 @@
 # Sagittarius 1.0.12 Candidate Freeze
 
 Date: 2026-11-30
-Status: Source candidate; canonical build and release gates pending. Package publication is not authorized by this record.
+Last updated: 2026-12-01
+Status: Candidate 4; TestPyPI workflow passed, production promotion and approval pending. Package publication is not authorized by this record.
 
-## Source Identity
+## Current Candidate Identity
+
+| Field | Value |
+| --- | --- |
+| Package / Python / canonical Julia / embedded Julia version | `sagittarius-py` / `1.0.12` / `1.0.12` / `1.0.12` |
+| Candidate tag | `candidate/sagittarius-py-v1.0.12-4` |
+| Frozen commit | `7963f5cc023e5da2260bd53cd0dc36b153cbd86b`, contained in fetched `origin/main` |
+| Production tag | Annotated `v1.0.12`, locally verified to resolve to the same commit; promotion pending |
+| Canonical build | [46571926093](https://github.com/Ouyxw/Sagittarius/actions/runs/46571926093), reported success |
+| Canonical artifact | `phase13-candidate-1.0.12-46571926093` |
+| TestPyPI | [46594909668](https://github.com/Ouyxw/Sagittarius/actions/runs/46594909668), reported success; index files independently observed |
+| Evidence / remaining work | [Pre-publication record](release-evidence-1.0.12.md); archive review, RC campaigns, approval and successful production promotion remain open |
+
+Candidate 4 includes the installation-isolation, workflow-context and upload-glob
+repairs recorded below. Later release-documentation commits do not change the
+frozen identity or authorize a rebuild. The following original-freeze sections
+retain candidate-1 history; they are not the current candidate selection.
+
+## Original Candidate 1 Source Identity — 2026-11-30
 
 | Field | Value |
 | --- | --- |
@@ -36,15 +55,16 @@ new candidate identity and applicable validation.
 - Freeze the merged source with synchronized Python/Julia versions, runtime
   fallback, lockfile project version and manual release workflow defaults.
 
-The included implementation is the reviewed integration baseline above plus
-release configuration/documentation. Existing contracts remain
+The original freeze included the reviewed integration baseline above plus
+release configuration/documentation; candidate 4 additionally includes the
+documented CI repairs. Existing contracts remain
 `run-manifest/v1`, `result-artifact/v1`, `shared-result/v1`,
 `benchmark-artifact/v1`, `version-info/v1`, `doctor/v2.1`, and
 `event-taxonomy/v1`. The candidate also exposes the existing source-development
 contracts `experiment-config/v1`, `state-preparation/v1`, `measurement-samples/v1`
 and `sweep-artifact/v1`. This freeze changes no required schema fields.
 
-## Local Preparation Checks
+## Original Candidate 1 Local Preparation Checks
 
 | Check | Result |
 | --- | --- |
@@ -71,11 +91,15 @@ source/runtime identities, not proof that this candidate passed release gates.
 
 ## Canonical Build and Remaining Gates
 
-Run **Phase 13 Canonical Candidate Artifact** manually with:
+Candidate 4 already has a successful canonical build and TestPyPI run. Reuse
+the retained distributions and manifest; the current identity is:
 
 ```text
 expected-version: 1.0.12
-candidate-tag: candidate/sagittarius-py-v1.0.12-1
+candidate-tag: candidate/sagittarius-py-v1.0.12-4
+expected-commit: 7963f5cc023e5da2260bd53cd0dc36b153cbd86b
+candidate-run-id: 46571926093
+candidate-artifact-name: phase13-candidate-1.0.12-46571926093
 ```
 
 The build environment is defined by
@@ -84,18 +108,23 @@ GitHub `ubuntu-latest`, Python 3.11 and uv. It builds wheel and sdist once and
 records the full commit, tag, versions, filenames, sizes and SHA-256 hashes in
 `candidate-manifest.json` (`phase13-candidate-artifact/v1`).
 
-| Gate or artifact | Status at source freeze |
+| Gate or artifact | Candidate 4 observation / remaining evidence |
 | --- | --- |
-| Canonical candidate build, Run ID and artifact name | Pending |
-| `sagittarius_py-1.0.12-py3-none-any.whl` and `sagittarius_py-1.0.12.tar.gz` hashes | Pending canonical build |
-| Full Python / Julia-backed parity / native Julia regression | Pending for this candidate |
-| Clean wheel, retained-sdist and uninstall/reinstall smoke | Pending for canonical files |
-| Declared OS/Python/Julia matrix | Pending for canonical files |
-| Real-hardware CUDA wheel smoke/parity | Pending for canonical wheel |
-| RC P0 scaling/ablation campaigns and affected-scope benchmark reruns | Pending; historical local campaigns do not close recurring RC gates |
-| TestPyPI upload, index hashes and installed-package CPU smoke | Pending |
-| Disclosure/claims review and protected production approval | Pending for this release |
-| Exact-file production promotion, index hashes and production-install smoke | Pending |
+| Canonical candidate build, Run ID and artifact name | Run `46571926093` success; artifacts listed; manifest download/review and durable retention pending |
+| Wheel / sdist hashes | TestPyPI index SHA-256 values recorded in the evidence page; direct retained-manifest reconciliation pending |
+| Full Python / Julia-backed parity / native Julia regression | Run `46582485401` success for all three jobs; full test-log review/retention pending |
+| Clean wheel, retained-sdist and uninstall/reinstall smoke | Run `46583007407` success; retained smoke/result review pending |
+| Declared OS/Python/Julia matrix | Run `46583046718` success for all five jobs; per-row archive review/retention pending |
+| CUDA wheel smoke/parity | Run `46583108037` success on WSL2 runner; detailed hardware/parity/result review pending; CUDA remains experimental |
+| RC P0 scaling/ablation campaigns and affected-scope benchmark reruns | Pending candidate-bound evidence; historical local campaigns do not close recurring RC gates |
+| TestPyPI upload, index hashes and installed-package CPU smoke | Run `46594909668` success; version JSON inspected; evidence archive review pending |
+| Disclosure/claims review and protected production approval | Pending recorded completion for this release |
+| Exact-file production promotion, index hashes and production-install smoke | Pending; run `46607860576` failed before runner steps were recorded |
+
+The [evidence record](release-evidence-1.0.12.md) contains exact run links,
+artifact names, index digests and the distinction between public API conclusions
+and downloaded evidence review. No release gate is closed by a skipped test or
+by an unrelated historical run.
 
 Every downstream workflow must use the canonical build Run ID, artifact name,
 version, full commit and candidate tag. Retain successful and failed evidence.
@@ -122,11 +151,10 @@ removes parent-backend gating from opted-in CPU install smokes, and fixes the
 minimum-version row to Ubuntu 24.04. See the
 [repair workflow](branches/phase13-artifact-isolation.md).
 
-The tables above describe the original freeze, not successful execution of all
-later gates. Preserve the failed tag, files, manifests and logs. After the repair
-is reviewed and committed, freeze a new immutable candidate and build canonical
-files again; all applicable gates must use that new identity. No replacement
-candidate, package upload or production approval is created by this repair.
+The original identity and local-preparation sections describe candidate 1.
+Preserve its failed tag, files, manifests and logs. Candidate 4 is the later
+identity used by the current gate record; its workflow successes do not overwrite
+candidate-1 failures or constitute production approval.
 
 ## Evidence upload follow-up — 2026-12-01
 
@@ -141,8 +169,8 @@ The local follow-up replaces candidate and clean-artifact paths with
 suffix-based sibling paths and adds actual recorder/glob discovery checks to
 fast CI. See the [repair workflow](branches/phase13-artifact-isolation.md).
 Local matcher success does not close a GitHub upload or candidate release gate.
-Keep existing tags immutable; merge the repair and record a new frozen identity
-before collecting replacement candidate-bound evidence.
+Candidate 4 contains that merged repair. Its canonical build is recorded above;
+keep all earlier tags and evidence immutable.
 
 ## Known Limits
 

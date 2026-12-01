@@ -194,3 +194,46 @@ explicitly authorized by the user. The existing candidate tag remains immutable.
   candidates; merge and freeze a new identity before new candidate-bound gates.
   The public run/jobs endpoints were unavailable during inspection (API HTTP
   403), so no assertion is made about earlier steps in the reported run.
+
+## 1.0.12 pre-publication documentation — 2026-12-01
+
+- Baseline: clean `fix/phase13-artifact-isolation` at `2421745`; fetched
+  `origin/main` and both candidate `-4` / production tags resolve to
+  `7963f5cc023e5da2260bd53cd0dc36b153cbd86b`. Both tags are annotated and all
+  three package source versions are 1.0.12.
+- Authorization: update pre-publication documentation and create a local
+  commit. No push, tag change, distribution rebuild or package publication.
+- Scope: reconcile release notes, freeze/runbook/roadmap records and the
+  installation status with the current candidate; add an evidence record and
+  register it in documentation status. Preserve original freeze/failure history.
+- Acceptance: record actual public Actions conclusions and TestPyPI index
+  hashes, distinguish those observations from archive/test-evidence review,
+  leave recurring RC/approval and successful production promotion pending until
+  supported, and preserve the frozen candidate/tag/file identity. Run existing
+  documentation tests, governance validation and a scoped diff review.
+- Progress: release notes, freeze record, runbook and roadmap now identify
+  candidate `-4`; added and registered `release-evidence-1.0.12.md`. Corrected
+  stale TestPyPI status in the installation guide and limitations page while
+  keeping stable production instructions at 1.0.11. Original candidate failures
+  and failed candidate-4 regression/production attempts remain referenced.
+- Public metadata: canonical `46571926093`, three-job regression `46582485401`,
+  clean `46583007407`, five-row matrix `46583046718`, WSL2 CUDA `46583108037` and
+  TestPyPI `46594909668` all report success. Production `46607860576` reports
+  failure without runner steps. Independently observed TestPyPI file sizes and
+  SHA-256 values are recorded. API `head_sha` is distinguished from the input
+  checkout identity; actual run inputs/manifests still need evidence review.
+- Limits: downloading canonical/TestPyPI/CUDA archives returned HTTP 401. Their
+  contents, per-test pass/skip counts, durable archival and direct canonical
+  hash reconciliation remain pending, as do candidate-bound RC campaigns and
+  production approval/promotion. No new backend, numerical or hardware tests
+  were executed. Public metadata snapshots and download outcomes are kept under
+  `/tmp/sagittarius-release-preparation-20261201/`; these temporary files are
+  not a durable archive of the release artifacts.
+- Validation: `python3 scripts/validate_documentation.py` and `git diff --check`
+  passed. Existing installation-documentation and documentation-governance tests
+  passed (11 tests). A consistency check compared both annotated tags, frozen
+  SHA, seven run conclusions, five matrix jobs, three regression jobs and index
+  filenames/sizes/hashes with the document. Only docs changed; packaged/runtime,
+  workflow and script sources still match candidate 4. Retain this branch record.
+- Handoff: the user authorized a local documentation commit. Production remains
+  pending; neither tags nor canonical distributions are changed by this commit.

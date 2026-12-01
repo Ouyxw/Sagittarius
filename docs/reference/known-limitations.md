@@ -2,10 +2,12 @@
 
 Sagittarius 1.0.11 is the current stable research SDK release. This page records practical limits and unsupported scenarios so examples, benchmarks, and hardware-facing studies can be interpreted correctly.
 
-The source tree targets the unpublished 1.0.12 candidate. Its
-[freeze record](../development/release-candidate-1.0.12.md) tracks the pending
-candidate-specific release gates; prior release and local benchmark evidence
-does not establish readiness for these new source/package identities.
+The source tree targets candidate `1.0.12-4` (package version `1.0.12`), whose
+TestPyPI workflow passed. Its [freeze record](../development/release-candidate-1.0.12.md)
+and [pre-publication evidence](../development/release-evidence-1.0.12.md) track
+remaining archive review/retention, RC benchmarks, approval and production
+promotion. Prior release and local benchmark evidence does not establish
+readiness for these new source/package identities.
 
 ## API Stability
 
