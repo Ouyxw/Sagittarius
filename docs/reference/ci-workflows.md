@@ -46,7 +46,12 @@ The following workflows are release gates and should not be required for every f
 - `phase13-cuda-wheel.yml`
 
 Run `phase13-candidate-artifact.yml` first with the immutable candidate tag and
-expected version. Supply its run ID, artifact name, full commit, version, and tag
+expected version. The annotated tag must already be pushed to the repository;
+the manual input does not create it. The canonical job defines its evidence
+directory before any steps run, allowing final status recording and evidence
+upload even if candidate checkout or tool setup fails. Until the candidate
+commit is resolved, the failure record leaves it `null`.
+Supply its run ID, artifact name, full commit, version, and tag
 to the manual regression, clean, matrix, TestPyPI, and CUDA workflows. Every regression job downloads and verifies the same manifest-bound distributions before validation begins.
 
 A branch CUDA run is pre-merge risk screening. It becomes final publication

@@ -80,3 +80,36 @@ approval. Local tests do establish the isolated CPU installation path and the
 minimum Julia binary's startup on the stated local OS. The implementation
 session changed no commit or tag; the subsequent commit/push handoff was
 explicitly authorized by the user. The existing candidate tag remains immutable.
+
+## Canonical checkout failure follow-up — 2026-12-01
+
+- Baseline: clean local `fix/phase13-artifact-isolation` at
+  `42531366826312b0f618e3d6805942b7e9dc6674`; remote `main` at
+  `609129c5f8f659cf46bb658ed1fd2e5b114d9fab` contains that repair and has an
+  identical tree. Remote inspection found candidate `-1` but no `-2` tag.
+- The reported canonical run selected nonexistent candidate `-2`; checkout
+  failed before directory initialization. The final recorder then lacked
+  `EVIDENCE_DIR`, and upload received an empty path.
+- Scope: make the canonical job's evidence path available before checkout,
+  preserve failure status and an unknown (`null`) candidate commit, and document
+  the tag creation/push prerequisite. No numerical, package-content or schema
+  changes; no candidate tag is created by this follow-up.
+- Acceptance: execute the actual inline recorder without checkout/setup or a
+  candidate commit, verify its failure JSON in the configured upload directory,
+  and check the resolved-commit success path. Documentation governance must pass.
+- Validation: the old inline recorder reproduced the reported `KeyError` and
+  absent upload path. Executing the updated recorder in an empty workspace
+  passed all three cases: failure before checkout/setup (commit `null`), success
+  with a resolved commit, and failure after commit resolution. Each record was
+  created inside the configured upload directory. This uses the host Python
+  exposed as `python`, matching the runner's preinstalled interpreter path; it
+  does not exercise the GitHub upload service. The local report is
+  `/tmp/sagittarius-canonical-checkout-failure-20261201/validation.json`.
+- Existing documentation suites passed: from `sagittarius_py`,
+  `.venv/bin/python -m pytest tests/test_installation_docs.py tests/test_documentation_governance.py -q`
+  returned 11 passed. Used the existing venv directly after `uv run` could not
+  write its cache in the sandbox. `python3 scripts/validate_documentation.py`,
+  workflow YAML parsing and `git diff --check` passed.
+- The user subsequently authorized committing this follow-up. Candidate `-2`
+  still needs its own recorded freeze and remote tag before CI. No GitHub gate
+  or package publication is claimed by these local checks.
