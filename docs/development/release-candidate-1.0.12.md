@@ -128,6 +128,22 @@ is reviewed and committed, freeze a new immutable candidate and build canonical
 files again; all applicable gates must use that new identity. No replacement
 candidate, package upload or production approval is created by this repair.
 
+## Evidence upload follow-up — 2026-12-01
+
+Reported canonical run
+[46569629426](https://github.com/Ouyxw/Sagittarius/actions/runs/46569629426)
+resolved commit `1607bcaee9fbd6936bfbe061ed2d95dbc4135ebc` but its evidence
+upload failed: `@actions/glob` rejects the literal `..` segment in the configured
+path. The supplied upload log does not establish whether every preceding build
+step passed; preserve any distributions and logs already retained by that run.
+
+The local follow-up replaces candidate and clean-artifact paths with
+suffix-based sibling paths and adds actual recorder/glob discovery checks to
+fast CI. See the [repair workflow](branches/phase13-artifact-isolation.md).
+Local matcher success does not close a GitHub upload or candidate release gate.
+Keep existing tags immutable; merge the repair and record a new frozen identity
+before collecting replacement candidate-bound evidence.
+
 ## Known Limits
 
 CPU remains the default profile; CUDA is experimental and requires explicit

@@ -28,7 +28,15 @@ Ordinary PRs should rely on `pr-fast-ci.yml`. It deliberately avoids JuliaPkg cl
 
 The workflow runs two independent jobs: GitHub Actions validation and Python
 fast tests. The Actions job installs pinned `actionlint` v1.7.12 with Go 1.26 and
-checks all workflows, including expression-context availability. The custom
+checks all workflows, including expression-context availability. It also runs
+[`validate_workflow_artifact_paths.cjs`](../../scripts/validate_workflow_artifact_paths.cjs)
+with Node 20, `@actions/glob` 0.5.0 (the upload-artifact v4 matcher dependency)
+and `yaml` 2.8.2 installed under runner temp. Five temporary fixtures execute the
+actual candidate/clean status recorders, check success and failure identities,
+discover the JSON/nested logs/available manifest using the original unnormalized
+upload pattern, and verify evidence does not dirty the candidate checkout.
+This is a local matcher/recorder check, not a GitHub upload-service test.
+Changes to the validator script also trigger fast CI. The custom
 `cuda` self-hosted runner label is declared in
 [`actionlint.yaml`](../../.github/actionlint.yaml); changes to this configuration
 also trigger fast CI. Optional ShellCheck/Pyflakes integration is disabled;
@@ -78,11 +86,16 @@ the manual input does not create it. The canonical job defines its evidence
 directory before any steps run, allowing final status recording and evidence
 upload even if candidate checkout or tool setup fails. Until the candidate
 commit is resolved, the failure record leaves it `null`.
-Candidate and clean-smoke job-level evidence paths use the allowed
-`github.workspace` context with a sibling directory outside the checkout.
+Candidate and clean-smoke job-level evidence paths append a suffix to the
+allowed `github.workspace` context, naming a sibling directory outside the
+checkout without literal `.` or `..` path segments. For example,
+`${{ github.workspace }}-phase13-candidate-evidence`.
 `runner.temp` is not available in job-level `env`; using it there invalidates
-the workflow before any failure-upload step can run. Keeping candidate evidence
-outside the checkout also preserves the clean-worktree identity check.
+the workflow before any failure-upload step can run. The upload action's glob
+matcher rejects literal dot segments even when the operating system resolves
+them to an existing directory. Actionlint and filesystem-only checks do not
+detect this upload-pattern constraint. Keeping candidate evidence outside the
+checkout also preserves the clean-worktree identity check.
 Supply its run ID, artifact name, full commit, version, and tag
 to the manual regression, clean, matrix, TestPyPI, and CUDA workflows. Every regression job downloads and verifies the same manifest-bound distributions before validation begins.
 

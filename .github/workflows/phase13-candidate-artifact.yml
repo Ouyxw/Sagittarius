@@ -24,7 +24,8 @@ jobs:
       PYTHONPATH: ""
       # Job env cannot use runner context. Keep always() evidence outside the
       # checkout so recording it does not invalidate the clean-tree check.
-      EVIDENCE_DIR: ${{ github.workspace }}/../phase13-candidate-evidence
+      # A suffix avoids dot segments rejected by upload-artifact's glob matcher.
+      EVIDENCE_DIR: ${{ github.workspace }}-phase13-candidate-evidence
     steps:
       - name: Checkout candidate tag
         uses: actions/checkout@v4

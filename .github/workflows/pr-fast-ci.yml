@@ -15,6 +15,7 @@ on:
       - ".github/actions/phase13-download-candidate/**"
       - "scripts/phase13_candidate_artifact.py"
       - "scripts/validate_documentation.py"
+      - "scripts/validate_workflow_artifact_paths.cjs"
       - "scripts/phase13_runtime_diagnostics.py"
   push:
     branches:
@@ -29,6 +30,7 @@ on:
       - ".github/actions/phase13-download-candidate/**"
       - "scripts/phase13_candidate_artifact.py"
       - "scripts/validate_documentation.py"
+      - "scripts/validate_workflow_artifact_paths.cjs"
       - "scripts/phase13_runtime_diagnostics.py"
   workflow_dispatch:
 
@@ -56,6 +58,22 @@ jobs:
 
       - name: Validate workflow syntax and contexts
         run: '"$RUNNER_TEMP/actionlint" -shellcheck= -pyflakes='
+
+      - name: Set up Node for artifact matcher checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install artifact matcher check dependencies
+        run: >-
+          npm install --prefix "$RUNNER_TEMP/phase13-artifact-path-check"
+          --ignore-scripts --no-audit --no-fund --package-lock=false --no-save
+          @actions/glob@0.5.0 yaml@2.8.2
+
+      - name: Validate evidence recording and upload patterns
+        env:
+          NODE_PATH: ${{ runner.temp }}/phase13-artifact-path-check/node_modules
+        run: node scripts/validate_workflow_artifact_paths.cjs
 
   python-fast-tests:
     name: Python fast tests
