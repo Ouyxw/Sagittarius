@@ -65,6 +65,15 @@ upload evidence. A missing candidate commit is recorded as `null`, rather than
 substituting the workflow branch's commit for an unchecked candidate. This
 failure record is not a successful candidate build or a canonical manifest.
 
+Before dispatch, validate workflows with `actionlint -shellcheck= -pyflakes=`
+(pinned v1.7.12 in fast CI). Job-level `env` cannot use `runner.temp`;
+candidate and clean-artifact evidence paths instead use `github.workspace`
+with a sibling directory outside the checkout. This permits failure recording
+before checkout and avoids contaminating candidate clean-tree checks. An invalid
+workflow cannot run its `always()` steps. If a candidate tag already exists when
+another source repair is needed, preserve it and freeze a new candidate after
+merging the repair; do not move the old tag.
+
 ## Completed 1.0.11 Release Gates
 
 Apache-2.0 1.0.11 passed the canonical candidate, regression, clean-artifact, cross-platform, TestPyPI, CUDA-wheel, and protected production-promotion gates. Published hashes were reconciled against the canonical manifest and a pinned production-index clean install was retained. CUDA remains experimental and must not be described as stable in release materials.

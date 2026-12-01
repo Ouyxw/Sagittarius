@@ -113,3 +113,44 @@ explicitly authorized by the user. The existing candidate tag remains immutable.
 - The user subsequently authorized committing this follow-up. Candidate `-2`
   still needs its own recorded freeze and remote tag before CI. No GitHub gate
   or package publication is claimed by these local checks.
+
+## Workflow context validation repair — 2026-12-01
+
+- Baseline: clean `fix/phase13-artifact-isolation` at `11efb075c85354b960428fec3eec0308724891e5`;
+  locally fetched `origin/main` at `d3a71a235428cae7d555e2d839f3bb21107661f8`.
+  The user initially authorized fixing the invalid workflows without committing.
+  The subsequent handoff explicitly authorizes a local commit; push, tag creation
+  and publication remain outside this task.
+- P0 scope: replace unsupported `runner.temp` expressions in candidate/clean
+  job-level `env` with paths based on the allowed `github.workspace` context,
+  outside the checkout. Keep pre-checkout failure evidence and clean-tree
+  identity validation. Add Actions-aware validation to fast CI and document it.
+- Acceptance: actionlint rejects the original context errors and accepts every
+  repaired workflow; run the actual failure recorders without checkout, verify
+  evidence paths remain outside the source tree, and run existing installation
+  documentation/governance checks. No SDK, physics, package dependencies or public
+  artifact schemas change. GitHub dispatch/upload and candidate release gates
+  still require execution after merge under a new frozen identity.
+- Validation: pinned actionlint v1.7.12 reproduced all three original
+  unsupported-context errors; all eight repaired workflows pass. Its config
+  explicitly accepts the existing `cuda` self-hosted label without suppressing
+  expression errors. Fast CI now runs this check as an independent job and
+  watches the config file. Optional ShellCheck/Pyflakes checks are outside this
+  syntax/context gate.
+- Executed the actual inline candidate recorder for failure before checkout
+  (commit `null`), success and failure after commit resolution; executed the
+  clean recorder before checkout and with a retained manifest. All five cases
+  passed, evidence stayed outside the checkout, candidate `git status` stayed
+  clean, and the clean manifest copy matched. The local host exposes `python3`
+  only, so the harness supplies a temporary `python` symlink to emulate the
+  hosted runner's interpreter command. This checks scripts and upload paths,
+  not GitHub dispatch or its upload service. Reports and original/repaired lint
+  logs are under `/tmp/sagittarius-workflow-context-20261201/`.
+- `.venv/bin/python -m pytest tests/test_installation_docs.py
+  tests/test_documentation_governance.py tests/test_artifact_smoke_isolation.py -q`
+  from `sagittarius_py`: 15 passed. `python3 scripts/validate_documentation.py`
+  and `git diff --check` passed. No Julia installation, cross-platform, CUDA or
+  publication gate was executed; those remain candidate-bound follow-up work.
+- Durable docs updated: CI workflow reference (including correcting `dev`
+  trigger names and the current fast-test list), publication runbook,
+  requirements and documentation status. Retain this branch-local record.
